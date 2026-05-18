@@ -4,10 +4,11 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
+use OwenIt\Auditing\Contracts\Auditable;
 
-class User extends Authenticatable implements MustVerifyEmail
+class User extends Authenticatable implements MustVerifyEmail, Auditable
 {
-    use HasFactory, Notifiable;
+    use HasFactory, Notifiable, \OwenIt\Auditing\Auditable;
 
     /**
      * Ensure admins never have two-factor auth enabled.
@@ -20,6 +21,14 @@ class User extends Authenticatable implements MustVerifyEmail
             }
         });
     }
+
+    protected $auditExclude = [
+        'password',
+        'remember_token',
+        'email_verified_at',
+        'two_factor_code',
+        'two_factor_enabled',
+    ];
 protected $fillable = [
 'name',
 'email',
@@ -28,17 +37,16 @@ protected $fillable = [
 'two_factor_enabled',
 ];
 protected $hidden = [
-'password',
-'remember_token',
+    'password',
+    'remember_token',
 ];
-protected function casts(): array
-{
-return [
-'email_verified_at' => 'datetime',
-'password' => 'hashed',
-'two_factor_enabled' => 'boolean',
+
+protected $casts = [
+    'email_verified_at' => 'datetime',
+    'password' => 'hashed',
+    'two_factor_enabled' => 'boolean',
 ];
-}
+
 // Relationships
 public function orders()
 {

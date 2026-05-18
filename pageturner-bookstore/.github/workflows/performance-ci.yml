@@ -1,0 +1,60 @@
+name: Performance CI
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  perf-tests:
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: laravel
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping --silent" --health-interval=10s --health-timeout=5s --health-retries=3
+      redis:
+        image: redis:6
+        ports:
+          - 6379:6379
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v4
+        with:
+          php-version: 8.2
+          extensions: mbstring, intl, pdo_mysql, redis
+      - name: Install composer dependencies
+        run: composer install --no-progress --prefer-dist
+      - name: Copy .env
+        run: cp .env.example .env || true
+      - name: Wait for MySQL
+        run: |
+          for i in {1..30}; do
+            php -r "try{ new PDO('mysql:host=127.0.0.1;dbname=laravel', 'root', 'root'); exit(0);}catch(Exception $e){ sleep(1);}"
+          done
+      - name: Key and migrate
+        run: |
+          php artisan key:generate
+          php artisan migrate --force
+      - name: Seed small dataset
+        run: |
+          php artisan db:seed --class=Database\\Seeders\\CategoriesTableSeeder
+          php artisan db:seed --class=Database\\Seeders\\PublishersTableSeeder
+          php artisan db:seed --class=Database\\Seeders\\MassBookSeeder
+      - name: Run Benchmarks
+        run: php artisan benchmark:books --iterations=5
+      - name: Run PHPUnit performance tests
+        run: vendor/bin/phpunit --testsuite=Feature --filter PerformanceTest
+      - name: Check replica configuration
+        run: php artisan db:replica:check || true
+      - name: Check partition pruning
+        run: php artisan db:partition:check --year=2010 || true
+      - name: Refresh materialized views
+        run: php artisan mv:refresh || true

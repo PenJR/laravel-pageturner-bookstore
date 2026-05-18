@@ -7,6 +7,7 @@ use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class TwoFactorController extends Controller
@@ -62,12 +63,25 @@ class TwoFactorController extends Controller
         Auth::login($user);
         $request->session()->regenerate();
 
+        $intendedUrl = $request->session()->pull('url.intended');
+        $verificationNoticePath = parse_url(route('verification.notice'), PHP_URL_PATH) ?: '/verify-email';
+
         // send login notification now that user is fully authenticated
         \Illuminate\Support\Facades\Notification::send($user, new \App\Notifications\AuthEventNotification(
             'login',
             'You have successfully logged in.'
         ));
 
-        return redirect()->intended('/dashboard');
+        $intendedPath = $intendedUrl ? (parse_url($intendedUrl, PHP_URL_PATH) ?? '') : '';
+
+        if ($intendedUrl && $intendedPath !== $verificationNoticePath) {
+            return redirect()->to($intendedUrl);
+        }
+
+        if (!$user->fresh()->hasVerifiedEmail()) {
+            return redirect()->route('verification.notice');
+        }
+
+        return redirect()->route('dashboard');
     }
 }

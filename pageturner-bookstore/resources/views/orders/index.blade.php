@@ -3,6 +3,24 @@
 @section('content')
 <h1 class="text-2xl font-bold mb-6">My Orders</h1>
 
+<div class="bg-white p-4 rounded shadow mb-6">
+    <h2 class="text-lg font-semibold mb-3">Export My Orders</h2>
+    <form action="{{ route('orders.customer.export') }}" method="POST" class="flex flex-wrap gap-3 items-end">
+        @csrf
+        <div>
+            <label for="export_format" class="block text-sm text-gray-700 mb-1">Format</label>
+            <select name="format" id="export_format" class="border rounded px-3 py-2" required>
+                <option value="xlsx">Excel (XLSX)</option>
+                <option value="csv">CSV</option>
+                <option value="pdf">PDF</option>
+            </select>
+        </div>
+        <button type="submit" class="bg-indigo-600 text-white px-4 py-2 rounded hover:bg-indigo-700">
+            Export
+        </button>
+    </form>
+</div>
+
 @if($orders->isEmpty())
     <p>You have no orders yet.</p>
 @endif

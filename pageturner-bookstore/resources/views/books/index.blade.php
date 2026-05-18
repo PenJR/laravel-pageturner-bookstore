@@ -8,6 +8,27 @@
 
 @section('content')
 
+    @auth
+        @if(auth()->user()->isAdmin())
+            <div class="bg-white p-4 rounded-lg shadow mb-6">
+                <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+                    <div>
+                        <h2 class="text-lg font-semibold text-gray-900">Book Import/Export</h2>
+                        <p class="text-sm text-gray-600">Bulk import books or export filtered catalog data.</p>
+                    </div>
+                    <div class="flex gap-2">
+                        <a href="{{ route('admin.dashboard') }}" class="bg-indigo-600 text-white px-4 py-2 rounded-md hover:bg-indigo-700 transition">
+                            Open Import/Export Panel
+                        </a>
+                        <a href="{{ route('admin.books.import.template') }}" class="bg-gray-200 text-gray-800 px-4 py-2 rounded-md hover:bg-gray-300 transition">
+                            Download Template
+                        </a>
+                    </div>
+                </div>
+            </div>
+        @endif
+    @endauth
+
     {{-- Search and Filter --}}
     <div class="bg-white p-4 rounded-lg shadow mb-6">
         <form action="{{ route('books.index') }}" method="GET" class="flex flex-wrap gap-4">

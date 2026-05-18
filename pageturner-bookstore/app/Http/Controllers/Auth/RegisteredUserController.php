@@ -47,11 +47,9 @@ class RegisteredUserController extends Controller
         // send a registration notification
         \Illuminate\Support\Facades\Notification::send($user, new \App\Notifications\AuthEventNotification(
             'registered',
-            'Thank you for signing up! Your account has been created.'
+            'Thank you for signing up! Please check your email to verify your account before logging in.'
         ));
 
-        Auth::login($user);
-
-        return redirect(route('dashboard', absolute: false));
+        return redirect()->route('login')->with('status', 'Thanks for signing up! Please check your email to verify your account.');
     }
 }

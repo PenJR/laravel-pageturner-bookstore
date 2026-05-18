@@ -77,7 +77,7 @@ class ProfileController extends Controller
 
         $user->save();
 
-        return Redirect::route('profile.show')->with('success', 'Profile updated successfully!');
+        return Redirect::route('profile.edit')->with('success', 'Profile updated successfully!');
     }
 
     /**
@@ -88,14 +88,14 @@ class ProfileController extends Controller
         $user = $request->user();
 
         if ($user->isAdmin()) {
-            return Redirect::route('profile.show')->with('error', 'Administrators cannot enable or disable two-factor authentication.');
+            return Redirect::route('profile.edit')->with('error', 'Administrators cannot enable or disable two-factor authentication.');
         }
 
         $user->two_factor_enabled = !$user->two_factor_enabled;
         $user->save();
 
         $status = $user->two_factor_enabled ? 'enabled' : 'disabled';
-        return Redirect::route('profile.show')->with('success', "Two-factor authentication has been {$status}.");
+        return Redirect::route('profile.edit')->with('success', "Two-factor authentication has been {$status}.");
     }
 
     /**

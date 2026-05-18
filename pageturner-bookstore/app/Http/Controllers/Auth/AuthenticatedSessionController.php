@@ -11,6 +11,7 @@ use Illuminate\View\View;
 use App\Models\User;
 use Illuminate\Support\Facades\Mail;
 use App\Mail\TwoFactorCodeMail;
+use Throwable;
 
 
 class AuthenticatedSessionController extends Controller
@@ -50,7 +51,22 @@ class AuthenticatedSessionController extends Controller
         $user->two_factor_expires_at = now()->addMinutes(10);
         $user->save();
 
-        Mail::to($user->email)->send(new TwoFactorCodeMail($code));
+        try {
+            Mail::to($user->email)->send(new TwoFactorCodeMail($code));
+        } catch (Throwable $e) {
+            report($e);
+
+            // Reset generated code and keep user logged out when delivery fails.
+            $user->two_factor_code = null;
+            $user->two_factor_expires_at = null;
+            $user->save();
+
+            auth()->logout();
+
+            return back()->withErrors([
+                'email' => 'Unable to send the two-factor verification code right now. Please try again shortly.',
+            ]);
+        }
 
         auth()->logout();
 

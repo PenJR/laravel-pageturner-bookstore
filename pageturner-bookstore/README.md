@@ -1,3 +1,79 @@
+PageTurner Bookstore - Performance & Benchmarking
+
+Quick commands:
+
+- Seed 1M books (ensure categories & publishers exist):
+
+```bash
+php artisan db:seed --class=Database\\Seeders\\MassBookSeeder
+```
+
+- Run benchmarks:
+
+```bash
+php artisan benchmark:books --iterations=10
+```
+
+Redis setup notes:
+- Use separate Redis DB numbers for cache/session/queue/search:
+  - CACHE_DB=1
+  - SESSION_DB=2
+  - QUEUE_DB=3
+  - SEARCH_DB=4
+
+Performance guidance:
+- Seeder uses chunked inserts (5k) and low-memory creation patterns
+- Use cursor pagination and select only needed columns for catalog listing
+- Enable partitioning in MySQL to improve prune performance by publication year
+- Warm caches using queued WarmCategoryCache job
+
+Meilisearch integration:
+- Set environment variables in `.env`:
+
+```
+SCOUT_DRIVER=meilisearch
+MEILISEARCH_HOST=http://127.0.0.1:7700
+MEILISEARCH_KEY=masterKey
+```
+
+- Install Meilisearch and the PHP SDK / Scout driver:
+
+```bash
+composer require meilisearch/meilisearch-php http-interop/http-factory-guzzle
+composer require laravel/scout
+```
+
+- Start reindexing (chunked, queued):
+
+```bash
+php artisan scout:books:reindex --chunk=5000
+php artisan queue:work redis
+Provisioning for full 1M seed
+--------------------------------
+Use `scripts/provision_vm.sh` to provision an Ubuntu VM with PHP, MySQL, Redis, and Meilisearch. Recommended VM: 4 vCPU / 16GB RAM / 100GB SSD (8 vCPU/32GB for faster runs).
+
+After provisioning, set environment variables:
+
+```
+MASS_SEED_TOTAL=1000000
+MASS_SEED_CHUNK=5000
+SCOUT_DRIVER=meilisearch
+MEILISEARCH_HOST=http://127.0.0.1:7700
+MEILISEARCH_KEY=masterKey
+```
+
+Then run:
+
+```bash
+composer install --no-dev --optimize-autoloader
+php artisan migrate --force
+php artisan db:seed --class=Database\\Seeders\\MassBookSeeder
+php artisan queue:work redis --tries=3
+php artisan benchmark:books --iterations=20
+```
+
+```
+
 <p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
 
 <p align="center">

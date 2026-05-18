@@ -1,0 +1,12 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+
+class AiUsageLog extends Model
+{
+    protected $fillable = ['provider','operation','request','response','cost','currency'];
+
+    protected $casts = ['request' => 'array','response' => 'array','cost' => 'float'];
+}

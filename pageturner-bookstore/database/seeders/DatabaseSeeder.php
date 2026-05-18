@@ -41,5 +41,9 @@ class DatabaseSeeder extends Seeder
                 ]);
             }
         }
+
+        // Activity 6 — 1,000 books for export / import demo (clears existing books first):
+        //   php artisan db:seed --class=BooksRefreshSeeder
+        // Optional: ACTIVITY_BOOK_COUNT=1000 ACTIVITY_BOOK_CHUNK=500
     }
 }

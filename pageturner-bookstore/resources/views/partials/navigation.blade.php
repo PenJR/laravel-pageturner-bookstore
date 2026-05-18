@@ -1,42 +1,47 @@
-<nav class="bg-indigo-600 text-white shadow-lg">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="flex justify-between h-16">
+<nav class="sticky top-0 z-40 border-b border-indigo-400/30 bg-gradient-to-r from-indigo-700 via-indigo-600 to-blue-600 text-white shadow-lg backdrop-blur">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="flex h-16 justify-between">
 
             {{-- Left Side --}}
-            <div class="flex items-center">
+            <div class="flex items-center gap-6">
 
                 {{-- Logo --}}
-                <a href="{{ route('dashboard') }}" class="text-xl font-bold">
+                <a href="{{ route('dashboard') }}" class="text-xl font-bold tracking-tight">
                     PageTurner
                 </a>
 
                 {{-- Navigation Links --}}
-                <div class="hidden md:flex ml-10 space-x-4">
+                <div class="ml-4 hidden items-center space-x-2 md:flex">
 
                     <a href="{{ route('home') }}"
-                       class="hover:bg-indigo-700 px-3 py-2 rounded-md">
+                       class="rounded-md px-3 py-2 text-sm font-medium transition hover:bg-white/15 {{ request()->routeIs('home') ? 'bg-white/20' : '' }}">
                         Home
                     </a>
 
                     <a href="{{ route('books.index') }}"
-                       class="hover:bg-indigo-700 px-3 py-2 rounded-md">
+                       class="rounded-md px-3 py-2 text-sm font-medium transition hover:bg-white/15 {{ request()->routeIs('books.*') ? 'bg-white/20' : '' }}">
                         Books
                     </a>
 
                     <a href="{{ route('categories.index') }}"
-                       class="hover:bg-indigo-700 px-3 py-2 rounded-md">
+                       class="rounded-md px-3 py-2 text-sm font-medium transition hover:bg-white/15 {{ request()->routeIs('categories.*') ? 'bg-white/20' : '' }}">
                         Categories
                     </a>
 
                     @auth
                         @if(auth()->user()->isAdmin())
+                            <a href="{{ route('admin.dashboard') }}"
+                               class="rounded-md px-3 py-2 text-sm font-medium transition hover:bg-white/15 {{ request()->routeIs('admin.dashboard') ? 'bg-white/20' : '' }}">
+                                Admin Tools
+                            </a>
+
                             <a href="{{ route('admin.books.create') }}"
-                               class="hover:bg-indigo-700 px-3 py-2 rounded-md">
+                               class="rounded-md px-3 py-2 text-sm font-medium transition hover:bg-white/15 {{ request()->routeIs('admin.books.create') ? 'bg-white/20' : '' }}">
                                 Add Book
                             </a>
 
                             <a href="{{ route('admin.categories.create') }}"
-                               class="hover:bg-indigo-700 px-3 py-2 rounded-md">
+                               class="rounded-md px-3 py-2 text-sm font-medium transition hover:bg-white/15 {{ request()->routeIs('admin.categories.create') ? 'bg-white/20' : '' }}">
                                 Add Category
                             </a>
                         @endif
@@ -46,16 +51,16 @@
             </div>
 
             {{-- Right Side --}}
-            <div class="flex items-center space-x-4">
+            <div class="flex items-center space-x-2 sm:space-x-3">
 
                 @guest
                     <a href="{{ route('login') }}"
-                       class="hover:bg-indigo-700 px-3 py-2 rounded-md">
+                       class="rounded-md px-3 py-2 text-sm font-medium transition hover:bg-white/15">
                         Login
                     </a>
 
                     <a href="{{ route('register') }}"
-                       class="bg-white text-indigo-600 px-4 py-2 rounded-md font-medium">
+                       class="rounded-md bg-white px-4 py-2 text-sm font-semibold text-indigo-700 shadow-sm transition hover:bg-indigo-50">
                         Register
                     </a>
                 @endguest
@@ -64,7 +69,7 @@
 
                     {{-- Cart --}}
                     <a href="{{ route('cart.index') }}"
-                       class="relative hover:bg-indigo-700 px-3 py-2 rounded-md flex items-center">
+                       class="relative flex items-center rounded-md px-3 py-2 text-sm font-medium transition hover:bg-white/15 {{ request()->routeIs('cart.*') ? 'bg-white/20' : '' }}">
 
                         🛒 Cart
 
@@ -78,20 +83,30 @@
 
                     {{-- Orders --}}
                     <a href="{{ route('orders.index') }}"
-                       class="hover:bg-indigo-700 px-3 py-2 rounded-md">
+                       class="rounded-md px-3 py-2 text-sm font-medium transition hover:bg-white/15 {{ request()->routeIs('orders.*') ? 'bg-white/20' : '' }}">
                         My Orders
                     </a>
 
+                    <a href="{{ route('ai.chat') }}"
+                       class="rounded-md px-3 py-2 text-sm font-medium transition hover:bg-white/15 {{ request()->routeIs('ai.chat') ? 'bg-white/20' : '' }}">
+                        AI Assistant
+                    </a>
+
+                    <a href="{{ route('ai.recommend') }}"
+                       class="rounded-md px-3 py-2 text-sm font-medium transition hover:bg-white/15 {{ request()->routeIs('ai.recommend') ? 'bg-white/20' : '' }}">
+                        AI Discover
+                    </a>
+
                     {{-- Username --}}
-<a href="{{ route('profile.show') }}" class="text-indigo-200 hover:text-white transition">
-    {{ auth()->user()->name }}
-</a>
+                    <a href="{{ route('profile.show') }}" class="hidden rounded-full border border-white/25 bg-white/10 px-3 py-1.5 text-sm text-indigo-100 transition hover:bg-white/20 hover:text-white sm:block">
+                        {{ auth()->user()->name }}
+                    </a>
 
                     {{-- Logout --}}
                     <form method="POST" action="{{ route('logout') }}" class="inline">
                         @csrf
                         <button type="submit"
-                                class="hover:bg-indigo-700 px-3 py-2 rounded-md">
+                                class="rounded-md px-3 py-2 text-sm font-medium transition hover:bg-white/15">
                             Logout
                         </button>
                     </form>
